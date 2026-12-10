@@ -12,8 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-gcp_project_id = "qwiklabs-gcp-02-ed912b83a30f"
-
-name = "online-boutique-tf"
+gcp_project_id = "<project_id_here>"
 
 memorystore = false

@@ -14,6 +14,6 @@
 
 gcp_project_id = "qwiklabs-gcp-02-ed912b83a30f"
 
-memorystore = false
-
 name = "online-boutique-tf"
+
+memorystore = false

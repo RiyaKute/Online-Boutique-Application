@@ -1,34 +1,27 @@
-name: Build and Push Images
+name: Build and Push to GHCR
 
 on:
   push:
     branches:
       - main
 
-permissions:
-  contents: read
-  packages: write
-
 jobs:
   build:
+    permissions:
+      contents: read
+      packages: write
+
     runs-on: ubuntu-latest
 
     strategy:
       matrix:
         service:
-          - adservice
-          - cartservice
-          - checkoutservice
-          - currencyservice
-          - emailservice
           - frontend
-          - paymentservice
+          - cartservice
           - productcatalogservice
-          - recommendationservice
-          - shippingservice
 
     steps:
-      - name: Checkout Code
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Login to GHCR
@@ -38,21 +31,18 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Set Dockerfile Path
+      - name: Set Context
+        id: context
         run: |
           if [ "${{ matrix.service }}" = "cartservice" ]; then
-            echo "DOCKER_PATH=src/cartservice/src" >> $GITHUB_ENV
+            echo "context=src/cartservice/src" >> $GITHUB_OUTPUT
           else
-            echo "DOCKER_PATH=src/${{ matrix.service }}" >> $GITHUB_ENV
+            echo "context=src/${{ matrix.service }}" >> $GITHUB_OUTPUT
           fi
 
-      - name: Build Image
-        run: |
-          docker build \
-          -t ghcr.io/${{ github.repository_owner }}/${{ matrix.service }}:latest \
-          $DOCKER_PATH
-
-      - name: Push Image
-        run: |
-          docker push \
-          ghcr.io/${{ github.repository_owner }}/${{ matrix.service }}:latest
+      - name: Build and Push
+        uses: docker/build-push-action@v5
+        with:
+          context: ${{ steps.context.outputs.context }}
+          push: true
+          tags: ghcr.io/riyakute/${{ matrix.service }}:latest
